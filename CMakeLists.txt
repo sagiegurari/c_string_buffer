@@ -1,11 +1,11 @@
 
-cmake_minimum_required(VERSION 3.7)
+cmake_minimum_required(VERSION 3.16)
 
 project(stringbuffer C)
 
 # include shared utilities
 if(NOT EXISTS "target/cmake-modules/src/utils.cmake")
-  execute_process(COMMAND git clone https://github.com/sagiegurari/cmake-modules.git)
+  execute_process(COMMAND git clone --depth 1 --branch v0.5.2 https://github.com/sagiegurari/cmake-modules.git)
 endif()
 include("target/cmake-modules/src/utils.cmake")
 

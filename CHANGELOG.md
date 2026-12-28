@@ -1,5 +1,11 @@
 ## CHANGELOG
 
+### v0.2.2 (2026-12-28)
+
+* Pin cmake-modules to v0.5.2, require CMake 3.16
+* Update GitHub Actions (checkout v4, CodeQL v3)
+* Fix NULL handling in getters, realloc failure handling, growth from zero capacity, numeric append truncation for large floating values
+
 ### v0.2.1 (2023-02-03)
 
 * New floating type append functions

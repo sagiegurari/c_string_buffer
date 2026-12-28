@@ -64,30 +64,55 @@ struct StringBuffer *stringbuffer_new_with_options(const size_t initial_size, co
 
 bool stringbuffer_is_empty(struct StringBuffer *buffer)
 {
+  if (buffer == NULL)
+  {
+    return(true);
+  }
+
   return(buffer->content_size == 0);
 }
 
 
 size_t stringbuffer_get_initial_size(struct StringBuffer *buffer)
 {
+  if (buffer == NULL)
+  {
+    return(0);
+  }
+
   return(buffer->initial_size);
 }
 
 
 size_t stringbuffer_get_content_size(struct StringBuffer *buffer)
 {
+  if (buffer == NULL)
+  {
+    return(0);
+  }
+
   return(buffer->content_size);
 }
 
 
 size_t stringbuffer_get_max_size(struct StringBuffer *buffer)
 {
+  if (buffer == NULL)
+  {
+    return(0);
+  }
+
   return(buffer->max_size);
 }
 
 
 bool stringbuffer_is_allow_resize(struct StringBuffer *buffer)
 {
+  if (buffer == NULL)
+  {
+    return(false);
+  }
+
   return(buffer->allow_resize);
 }
 
@@ -173,7 +198,7 @@ bool stringbuffer_append(struct StringBuffer *buffer, char character)
 
   if (buffer->content_size == buffer->max_size)
   {
-    const size_t new_size = buffer->content_size * 2;
+    const size_t new_size = buffer->content_size > 0 ? buffer->content_size * 2 : 1;
     if (!_stringbuffer_set_capacity(buffer, new_size))
     {
       return(false);
@@ -246,7 +271,7 @@ bool stringbuffer_append_binary(struct StringBuffer *buffer, char *content, cons
   if (size_left < length)
   {
     const size_t min_new_size = buffer->content_size + length;
-    size_t       new_size     = buffer->max_size * 2;
+    size_t       new_size     = buffer->max_size > 0 ? buffer->max_size * 2 : 1;
     while (new_size < min_new_size)
     {
       new_size = new_size * 2;
@@ -394,7 +419,6 @@ static bool _stringbuffer_clear(struct StringBuffer *buffer)
   buffer->value = malloc((buffer->max_size + 1) * sizeof(char));
   if (buffer->value == NULL)
   {
-    stringbuffer_release(buffer);
     return(false);
   }
 
@@ -412,8 +436,15 @@ static bool _stringbuffer_set_capacity(struct StringBuffer *buffer, const size_t
     return(false);
   }
 
+  char *new_value = realloc(buffer->value, (size + 1) * sizeof(char));
+
+  if (new_value == NULL)
+  {
+    return(false);
+  }
+
   buffer->max_size = size;
-  buffer->value    = realloc(buffer->value, (buffer->max_size + 1) * sizeof(char));
+  buffer->value    = new_value;
 
   // put null at end
   buffer->value[buffer->content_size] = 0;
@@ -430,17 +461,31 @@ static bool _stringbuffer_add_numeric_type(struct StringBuffer *buffer, const ch
     return(false);
   }
 
-  va_list   args;
+  va_list args;
   va_start(args, format);
-  const int length = vsnprintf(buffer->work_buffer, STRINGBUFFER_WORK_BUFFER_SIZE, format, args);
+  va_list args_clone;
+  va_copy(args_clone, args);
+  const int length = vsnprintf(NULL, 0, format, args);
   va_end(args);
 
   if (length <= 0)
   {
+    va_end(args_clone);
     return(false);
   }
 
-  const bool result = stringbuffer_append_string_with_options(buffer, buffer->work_buffer, 0, (size_t)length);
+  char *text = malloc(((size_t)length + 1) * sizeof(char));
+  if (text == NULL)
+  {
+    va_end(args_clone);
+    return(false);
+  }
+
+  vsnprintf(text, (size_t)length + 1, format, args_clone);
+  va_end(args_clone);
+
+  const bool result = stringbuffer_append_string_with_options(buffer, text, 0, (size_t)length);
+  free(text);
 
   return(result);
 }
