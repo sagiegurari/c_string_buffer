@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-void test_run(void (*fn)());
+void test_run(void (*fn)(void));
 void test_fail(void);
 void assert_true(bool);
 
