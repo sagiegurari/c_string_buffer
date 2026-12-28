@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 
-int main()
+int main(void)
 {
   // init the buffer with predefined size or with a provided size
   // use stringbuffer_new for predefined size
