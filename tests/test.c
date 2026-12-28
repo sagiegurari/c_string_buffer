@@ -12,7 +12,7 @@ void test_run(void (*fn)(void))
 }
 
 
-void test_fail()
+void test_fail(void)
 {
   printf(" Error\n");
   exit(1);
@@ -23,7 +23,7 @@ void assert_true(bool value)
 {
   if (!value)
   {
-    test_fail();
+    test_fail(void);
   }
 }
 
@@ -35,7 +35,7 @@ void assert_num_equal(size_t value1, size_t value2)
 #ifdef linux
     printf("Assert Failed, value: %zu not equals to value: %zu", value1, value2);
 #endif
-    test_fail();
+    test_fail(void);
   }
 }
 
@@ -45,6 +45,6 @@ void assert_string_equal(char *value1, char *value2)
   if (strcmp(value1, value2) != 0)
   {
     printf("Assert Failed, value: %s not equals to value: %s", value1, value2);
-    test_fail();
+    test_fail(void);
   }
 }

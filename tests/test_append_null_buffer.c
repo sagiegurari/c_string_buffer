@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   assert_true(!stringbuffer_append(NULL, 'A'));
 }

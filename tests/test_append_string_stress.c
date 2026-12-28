@@ -4,7 +4,7 @@
 #include <string.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct StringBuffer *buffer = stringbuffer_new_with_options(1, true);
 
